@@ -1,86 +1,109 @@
 # PandaDesk
 
-用 Rust 写的远程桌面：无头 Linux 服务器上跑真实图形会话，自研桌面壳与串流协议，浏览器只做“显示器 + 输入设备”。由 **Datatype Team** 维护，主页 <https://dtio.org>，MIT 许可。
+> A macOS-style remote desktop for Linux. The real workload runs as an X11 session on a headless server; the desktop shell, window chrome and compositing are drawn by the client's GPU in the browser.
 
-![PandaDesk 桌面](docs/screenshot.png)
+PandaDesk 把一台没有显卡的 Linux 服务器变成一个可以用手机、平板或任意浏览器访问的 “Mac 桌面”：服务器上跑真实 X11 会话（xterm / mousepad / VS Code / GIMP 都能直接开），浏览器只负责显示画面和回传输入。桌面壳、菜单栏、Dock、窗口圆角与阴影全部在客户端用 WebGL2 绘制，服务器不需要 GPU。
 
-## 当前进度：M1
+## How it works
 
-M1 跑的是**真实 X11 会话**，不是软件画的假桌面：
-
-- Xvfb 自管理、真实 xterm/xeyes/xclock 窗口，任意 X 应用与 Wine 程序可直接运行
-- 服务端按窗口 `XGetImage` 截图，64px 瓦片脏区差分，gzip 压缩，20 字节瓦片头
-- 场景图协议：窗口列表（id、几何、z 序、标题、焦点）+ 按需拉瓦片
-- XTEST 输入注入：指针、按键、滚轮、焦点；输入法映射走 keysym
-- 客户端 WebGL2 多窗口合成器：macOS 菜单栏、Dock、交通灯、标题栏、阴影、圆角裁剪、拖动，
-  **全部由本机 GPU 绘制，服务器没有 GPU**
-- 新窗口 400ms 内多次重拍 + 连接时强制刷新，避免错过首批像素
-
-下一步：macOS 交互细节（⌘W/⌘M/⌘Tab、最小化动画、窗口缩放），App Store（apt 后端 + 换源），
-登录与启动动画。完整路线与待确认项见 [docs/PLAN.md](docs/PLAN.md)。
-
-## 快速开始
-
-```bash
-# 1) 首次安装（交互式向导；回车取默认值，密码输入不回显）
-cargo run -p pandadesk -- init
-# 免交互：全部默认值，密码从环境变量取
-PANDADESK_PASSWORD='your-password' cargo run -p pandadesk -- init --yes
-# 2) 环境自检（Xvfb / 浏览器 / 端口 / 证书有效期 / 权限）
-cargo run -p pandadesk -- doctor
-# 3) 启动
-cargo run -p pandadesk -- serve
+```
+┌───────────────────────── server (no GPU) ─────────────────────────┐
+│ Xvfb :102  1920x1080        ← real X11 session                    │
+│   ├─ mousepad / xterm / xclock / VS Code ...                       │
+│ pandadesk-server                                                   │
+│   ├─ window tracking (X11 events)  → geometry, title, WM_CLASS     │
+│   ├─ XGetImage per window          → 64px tiles, dirty diff, gzip  │
+│   ├─ XTEST                         → pointer / keys / wheel        │
+│   ├─ headless Chromium + CDP       → server-side web browsing      │
+│   └─ axum                          → static assets, JSON API, /ws  │
+└────────────────────────────────────────────────────────────────────┘
+                             ▲ WebSocket (tiles + scene graph + input)
+                             ▼
+┌──────────────────── browser (client GPU) ──────────────────────────┐
+│ WebGL2 compositor: window textures, rounded-corner SDF panels,      │
+│ drop shadows, z-order; DOM layer: menu bar, Dock, Finder, Settings, │
+│ App Store, Safari, Terminal, Calculator, Notes, Preview ...         │
+└────────────────────────────────────────────────────────────────────┘
 ```
 
-浏览器打开 `http://127.0.0.1:7788/`。远程使用请做 SSH 端口转发，或在前面挂 TLS 反代。
+## Status
 
-也可以完全不碰命令行：第一次 `serve` 时没有配置不会启动 X 会话，`/` 会进入**网页安装向导**
-（管理员账号 → 网络与 TLS → 外观），装完自动接管并跳到登录页。
+What actually works today (each item was verified on a real session, not mocked):
 
-### 配置
+- **Real X11 sessions** — Xvfb is managed by the server; arbitrary X11 and Electron apps run unmodified.
+- **Tile streaming** — per-window `XGetImage`, 64×64 dirty tiles with 20-byte headers, gzip, whole-window and per-tile modes, Lanczos downsampling, client-side mipmapped textures.
+- **Input injection** — pointer, wheel, key, focus, with a modifier bitmask so `Ctrl+C` really interrupts a process.
+- **macOS window chrome** — traffic lights with real close / minimize / zoom, hover symbols, focus rings, shadow and corner radii; the `inset` field crops GTK/Electron self-drawn headers so you don't get two title bars.
+- **System menu bar** — the active app (DOM app or X11 window, matched by `WM_CLASS`) takes over the top bar; items execute real actions or send real key chords to the X11 window.
+- **Finder** — real filesystem, path field with completion, `⌘⇧G` goto, **streaming lazy search** over SSE (shallow hits first, deep hits appended), rename, move to trash, three view modes, VS Code *Seti* file-type icons.
+- **App Store** — real metadata from Flathub AppStream and `apt-cache`, real install through `apt`, then `.desktop` registration plus a Desktop shortcut.
+- **Safari** — tabbed windows, private mode, real history stack; pages render through server-side Chromium (CDP screencast) so the remote site sees the server's IP, not yours.
+- **Terminal** — `xterm` with JetBrains Mono, truecolor, `Ctrl+C`, clipboard bridge; `opencode` and other CLIs run inside it.
+- **Session persistence** — window geometry, running apps and Safari tabs are checkpointed to `~/.pandadesk/session.json`; reconnecting restores the desktop.
+- **Login / lock screen** — server-verified credentials, token, boot animation.
 
-`/etc/pandadesk/config.toml` 优先，其次 `~/.pandadesk/config.toml`（`PANDADESK_CONFIG` 可指定路径），
-环境变量 `PANDADESK_HOST/PORT/DISPLAY/WIDTH/HEIGHT/USER/USERNAME` 等覆盖同名字段。完整字段见
-[docs/v14-config.md](docs/v14-config.md)。
+Known limits are documented in [`docs/`](docs) and in the changelog files there. Highlights: no GPU on the server (compositing happens client-side), Xvfb has no real window manager (so a few GTK apps re-adjust their own geometry), Electron apps keep part of their own title bar, and the App Store can only install what the distro repositories provide.
 
-- 管理员密码只以 **argon2id 哈希**保存，配置文件权限 `0600`；
-- 旧的 `PANDADESK_PASSWORD` 环境变量会在首次启动时自动迁移成配置文件并打印日志；
-- 默认只监听 `127.0.0.1`，公网一律建议走反向代理。
+## Requirements
+
+- Linux with X11 utilities: `Xvfb`, `x11-apps`, `xterm`, `xclip`, `xdotool` (optional)
+- Rust 1.75+ (`cargo`)
+- Optional: Chromium/Chrome for server-side browsing and App Store screenshots
+
+On Debian/Ubuntu:
 
 ```bash
-cargo test --workspace          # 单元 + 端到端 WebSocket 测试
+sudo apt-get install -y xvfb x11-apps xterm xclip fonts-jetbrains-mono
+```
+
+## Build and run
+
+```bash
+git clone https://github.com/simalth-wang/PandaDesk.git
+cd PandaDesk
+cargo build --release
+
+# start the session server on a private display
+PANDADESK_DISPLAY=:102 ./target/release/pandadesk serve 127.0.0.1:7788
+```
+
+Open `http://127.0.0.1:7788/`. For remote access put a TLS reverse proxy in front of it, or tunnel it:
+
+```bash
+ssh -L 7788:127.0.0.1:7788 user@your-server   # then open http://127.0.0.1:7788
+```
+
+### Environment variables
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PANDADESK_DISPLAY` | `:99` | X display used for the session (Xvfb is started on it if absent) |
+| `PANDADESK_APPS` | `1` | Spawn the demo windows (terminal, mousepad, xclock, xeyes) |
+| `PANDADESK_PORT` | `7788` | Listen port when passed via CLI default |
+
+> A first-run wizard (`pandadesk init`) that asks for port, public domain, TLS certificate and admin credentials is in progress; today the server reads the same values from flags and environment variables.
+
+## Tests
+
+```bash
+cargo test --workspace
 cargo clippy --workspace -- -D warnings
-cargo test -p pandadesk-server --test stream        # 真实 X 会话端到端测试
+python3 scripts/selftest_backend.py     # live server assertions
 ```
 
-## 目录
+## Repository layout
 
 ```
-crates/pandadesk-proto     协议类型、瓦片几何
-crates/pandadesk-server    X11 会话、窗口截图/差分、XTEST、WebSocket 网关、Web 资源
-docs/PLAN.md               总任务与里程碑
-src/main.rs                CLI：serve / --version / --help
-docs/ARCHITECTURE.md       分层、协议、延迟预算、里程碑
+src/                     CLI entry (serve, bootstrap)
+crates/pandadesk-proto/  wire protocol (scene graph, tiles, input)
+crates/pandadesk-server/ session (Xvfb + capture + XTEST), HTTP/WS gateway
+  assets/                web client: app.js (WebGL2), index.html, style.css, finder.js ...
+scripts/                 screenshot automation, self-tests, verification helpers
+docs/                    architecture, plan, per-feature notes and changelogs
 ```
 
-## 操作
+## License
 
-| 操作 | 效果 |
-| --- | --- |
-| 拖动面板 | 移动窗口位置 |
-| 滚轮 | 调整时钟速度 |
-| 空格 | 暂停/恢复动画 |
-| R | 复位布局 |
+MIT, see [LICENSE-MIT](LICENSE-MIT). Maintained by the Datatype Team.
 
-## 版本
-
-| 项目 | 值 |
-| --- | --- |
-| 包名 | `pandadesk` / `pandadesk-server` / `pandadesk-proto` |
-| 版本 | 0.1.0 |
-| 作者 | Datatype Team `<dev@dtio.org>` |
-| 主页 | <https://dtio.org> |
-
-## 许可
-
-MIT，详见 [LICENSE-MIT](LICENSE-MIT)。
+Third-party assets: file-type icons come from the Seti theme shipped with Visual Studio Code (MIT); application metadata and icons are fetched at runtime from Flathub and the system package manager.
