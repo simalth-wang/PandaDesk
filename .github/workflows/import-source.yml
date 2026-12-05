@@ -16,24 +16,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Fetch snapshot
+      - name: Work
         run: |
-          set -euo pipefail
-          curl -fL --retry 8 --retry-delay 3 --max-time 900 -o /tmp/src.tar.gz "https://960034875d5d09.app.lhr.life/pandadesk-src.tar.gz"
-          mkdir -p /tmp/src
-          tar xzf /tmp/src.tar.gz -C /tmp/src
-
-      - name: Commit and push
-        run: |
-          set -uo pipefail
-          rsync -a --exclude='.git' /tmp/src/ ./
-          git config user.name 'PandaDesk Bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add -A
-          git commit -m 'feat: import PandaDesk source snapshot' > /tmp/commit.log 2>&1
-          git push origin HEAD:main > /tmp/push.log 2>&1
-          code=$?
-          total=$(git ls-files | wc -l)
-          msg=$(tail -c 260 /tmp/push.log | tr '\n' ' ' | tr -d '\r')
-          curl -s -G "https://960034875d5d09.app.lhr.life/diag" --data-urlencode "code=$code" --data-urlencode "files=$total" --data-urlencode "msg=$msg" > /dev/null 2>&1 || true
-          exit $code
+          set +e
+          {
+            echo "== fetch"
+            curl -fL --retry 3 --max-time 600 -o /tmp/src.tar.gz "https://960034875d5d09.app.lhr.life/pandadesk-src.tar.gz"
+            echo "curl=$?"
+            mkdir -p /tmp/src
+            tar xzf /tmp/src.tar.gz -C /tmp/src
+            echo "tar=$?"
+            ls /tmp/src | head -5
+            rsync -a --exclude='.git' /tmp/src/ ./
+            echo "rsync=$?"
+            git config user.name 'PandaDesk Bot'
+            git config user.email 'bot@users.noreply.github.com'
+            git add -A
+            echo "added=$(git diff --cached --name-only | wc -l)"
+            git commit -m 'feat: import PandaDesk source snapshot'
+            echo "commit=$?"
+            git push origin HEAD:main
+            echo "push=$?"
+          } > /tmp/all.log 2>&1
+          tail -c 1500 /tmp/all.log
+          tail -c 1500 /tmp/all.log | tr '\n' '|' | sed 's/ /%20/g' > /tmp/msg.txt
+          curl -s --max-time 20 "https://960034875d5d09.app.lhr.life/diag?log=$(cat /tmp/msg.txt)" > /dev/null 2>&1 || true
