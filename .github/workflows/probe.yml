@@ -3,7 +3,7 @@ name: probe
 on:
   push:
     paths:
-      - '.github/probe.txt'
+      - '.github/workflows/probe.yml'
 
 jobs:
   probe:
