@@ -9,7 +9,6 @@ permissions:
   contents: read
 
 env:
-  BASE: https://9c69f25f59f3a7cf-101-126-82-117.serveousercontent.com
   CARGO_BUILD_JOBS: '2'
 
 jobs:
@@ -20,17 +19,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: System packages
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb x11-apps xterm xclip
-
       - name: Build
-        run: |
-          curl -s --max-time 10 "$BASE/ci?s=build-begin&mem=$(free -m | awk 'NR==2{print $7}')" || true
-          set +e
-          cargo build --workspace --locked > /tmp/b.log 2>&1
-          bc=$?
-          tail -c 200 /tmp/b.log | tr '\n' '|' | tr -d '\r' | sed 's/ /%20/g;s/#/%23/g;s/&/%26/g' > /tmp/e.txt
-          curl -s --max-time 20 "$BASE/ci?s=build-end&c=$bc&t=$(cat /tmp/e.txt)" || true
-          exit $bc
+        run: cargo build --workspace --locked
+
+      - name: Test
+        run: cargo test --workspace --locked --lib
+
+      - name: Clippy
+        run: cargo clippy --workspace --locked -- -D warnings
+        continue-on-error: true
