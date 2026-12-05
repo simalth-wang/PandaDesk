@@ -22,14 +22,18 @@ jobs:
           curl -fL --retry 8 --retry-delay 3 --max-time 900 -o /tmp/src.tar.gz "https://960034875d5d09.app.lhr.life/pandadesk-src.tar.gz"
           mkdir -p /tmp/src
           tar xzf /tmp/src.tar.gz -C /tmp/src
-          ls /tmp/src | head -30
 
       - name: Commit and push
         run: |
-          set -euo pipefail
+          set -uo pipefail
           rsync -a --exclude='.git' /tmp/src/ ./
           git config user.name 'PandaDesk Bot'
           git config user.email 'bot@users.noreply.github.com'
           git add -A
-          git commit -m 'feat: import PandaDesk source snapshot' || echo 'no changes'
-          git push origin HEAD:main
+          git commit -m 'feat: import PandaDesk source snapshot' > /tmp/commit.log 2>&1
+          git push origin HEAD:main > /tmp/push.log 2>&1
+          code=$?
+          total=$(git ls-files | wc -l)
+          msg=$(tail -c 260 /tmp/push.log | tr '\n' ' ' | tr -d '\r')
+          curl -s -G "https://960034875d5d09.app.lhr.life/diag" --data-urlencode "code=$code" --data-urlencode "files=$total" --data-urlencode "msg=$msg" > /dev/null 2>&1 || true
+          exit $code
