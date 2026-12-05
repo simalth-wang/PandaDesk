@@ -8,40 +8,25 @@ on:
 permissions:
   contents: read
 
-env:
-  BASE: https://9c69f25f59f3a7cf-101-126-82-117.serveousercontent.com
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: ping-start
-        run: curl -s --max-time 10 "$BASE/ci?stage=start" || true
-
       - uses: actions/checkout@v4
-
-      - name: ping-checkout
-        run: |
-          echo "files=$(git ls-files | wc -l)"
-          curl -s --max-time 10 "$BASE/ci?stage=checkout&files=$(git ls-files | wc -l)" || true
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: ping-toolchain
+      - name: System packages
         run: |
-          rustc --version || true
-          curl -s --max-time 10 "$BASE/ci?stage=toolchain&v=$(rustc --version 2>&1 | sed 's/ /%20/g')" || true
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb x11-apps xterm xclip
 
-      - name: deps
-        run: |
-          sudo apt-get update -qq || true
-          sudo apt-get install -y --no-install-recommends xvfb x11-apps xterm xclip || true
-          curl -s --max-time 10 "$BASE/ci?stage=deps" || true
+      - name: Build
+        run: cargo build --workspace --locked
 
-      - name: build
-        run: |
-          set +e
-          cargo build --workspace --locked > /tmp/b.log 2>&1
-          echo "build=$?"
-          tail -c 1500 /tmp/b.log | tr '\n' '|' | sed 's/ /%20/g' > /tmp/m.txt
-          curl -s --max-time 20 "$BASE/ci?stage=build&log=$(cat /tmp/m.txt)" || true
+      - name: Test
+        run: cargo test --workspace --locked --lib
+
+      - name: Clippy
+        run: cargo clippy --workspace --locked -- -D warnings
+        continue-on-error: true
