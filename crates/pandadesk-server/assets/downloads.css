@@ -1,0 +1,293 @@
+/* PandaDesk 下载中心 —— 与 app.js / ui-shell.js 解耦的独立样式。 */
+
+.dl-window {
+  color: var(--ink, #1d1d1f);
+}
+
+.dl-titlebar {
+  position: relative;
+}
+
+.dl-close {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--ink, #1d1d1f);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.dl-close:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.dl-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 24px;
+}
+
+.dl-head h2 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dl-head .hint {
+  font-size: 12px;
+  color: rgba(120, 124, 132, 1);
+}
+
+.dl-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+
+.dl-card {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  align-items: flex-start;
+}
+
+.dl-tile {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dl-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-name {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.dl-summary {
+  font-size: 12px;
+  color: rgba(90, 94, 102, 1);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dl-meta {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(120, 124, 132, 1);
+}
+
+.dl-kind {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(10, 132, 255, 0.12);
+  color: #0a84ff;
+}
+
+.dl-src {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+  white-space: nowrap;
+}
+
+.dl-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.dl-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dl-btn.primary {
+  background: #0a84ff;
+  color: #fff;
+}
+
+.dl-btn.primary:hover {
+  background: #0070e0;
+}
+
+.dl-btn.ghost {
+  background: transparent;
+  border: 0.5px solid rgba(0, 0, 0, 0.16);
+  color: var(--ink, #1d1d1f);
+}
+
+.dl-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dl-stage {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.dl-stage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.dl-stage-label {
+  font-weight: 600;
+}
+
+.dl-speed {
+  color: rgba(120, 124, 132, 1);
+  font-size: 11px;
+}
+
+.dl-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+}
+
+.dl-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: #0a84ff;
+  transition: width 0.2s ease;
+}
+
+.dl-nums {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(120, 124, 132, 1);
+}
+
+.dl-cancel {
+  margin-top: 8px;
+}
+
+.dl-result {
+  margin-top: 10px;
+  display: flex;
+  gap: 12px;
+}
+
+.dl-thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.tile-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+}
+
+.dl-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-result-name {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.dl-result-row {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  margin-bottom: 4px;
+  align-items: baseline;
+}
+
+.dl-result-row span {
+  flex: none;
+  width: 64px;
+  color: rgba(120, 124, 132, 1);
+}
+
+.dl-result-row code {
+  font-size: 11px;
+  word-break: break-all;
+  background: rgba(128, 128, 128, 0.12);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.dl-degrad {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  color: #ff9f0a;
+}
+
+.dl-result-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.dl-result.error .dl-result-name {
+  color: #ff375f;
+}
+
+body[data-theme="dark"] .dl-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+body[data-theme="dark"] .dl-summary,
+body[data-theme="dark"] .dl-meta,
+body[data-theme="dark"] .dl-nums,
+body[data-theme="dark"] .dl-speed {
+  color: rgba(160, 164, 172, 1);
+}
+
+body[data-theme="dark"] .dl-result-row code {
+  background: rgba(255, 255, 255, 0.12);
+}

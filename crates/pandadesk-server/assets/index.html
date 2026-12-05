@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PandaDesk</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/finder.css">
+<link rel="stylesheet" href="/downloads.css">
+</head>
+<body data-theme="light">
+<canvas id="screen"></canvas>
+
+<div id="menubar">
+  <div class="mb-left">
+    <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47c-1.34.03-1.77-.79-3.29-.79c-1.53 0-2 .77-3.27.82c-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51c1.28-.02 2.5.87 3.29.87c.78 0 2.26-1.07 3.81-.91c.65.03 2.47.26 3.64 1.98c-.09.06-2.17 1.28-2.15 3.81c.03 3.02 2.65 4.03 2.68 4.04c-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5c.13 1.17-.34 2.35-1.04 3.19c-.69.85-1.83 1.51-2.95 1.42c-.15-1.15.41-2.35 1.05-3.11"/></svg>
+    <span class="app-name">访达</span>
+    <span class="menu">文件</span><span class="menu">编辑</span><span class="menu">显示</span><span class="menu">前往</span><span class="menu">窗口</span><span class="menu">帮助</span>
+  </div>
+  <div class="mb-right">
+    <svg class="glyph" viewBox="0 0 16 12" title="Wi-Fi"><path d="M8 10.2 5.9 7.8a3.3 3.3 0 0 1 4.2 0L8 10.2Zm-3.6-4.1L2.8 4.3a8 8 0 0 1 10.4 0L11.6 6.1a5.6 5.6 0 0 0-7.2 0Z"/></svg>
+    <svg class="glyph" viewBox="0 0 24 12" title="电池"><rect x="1" y="1" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".8"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M22 4.2v3.6a2 2 0 0 0 0-3.6Z" opacity=".7"/></svg>
+    <svg class="glyph cc-glyph" id="cc-btn" viewBox="0 0 18 12" title="控制中心"><rect x="1" y="2.5" width="16" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12.4" cy="6" r="3" fill="currentColor"/><circle cx="5.6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+    <svg class="glyph" viewBox="0 0 16 16" title="Spotlight" id="spot-btn"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.4 10.4 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span id="clock">–</span>
+  </div>
+</div>
+
+<div id="dock">
+  <div class="dock-item running" data-app="finder" title="访达"><img src="/icons/finder" alt=""><i class="dot"></i></div>
+  <div class="dock-item" data-app="launchpad" title="启动台"><img src="/icons/launchpad" alt=""><i class="dot"></i></div>
+  <div class="dock-item" data-app="safari" title="Safari"><img src="/icons/safari" alt=""><i class="dot"></i></div>
+  <div class="dock-item" data-app="terminal" title="终端"><img src="/icons/terminal" alt=""><i class="dot"></i></div>
+  <div class="dock-item" data-app="appstore" title="App Store"><img src="/icons/appstore" alt=""><i class="dot"></i></div>
+  <div class="dock-item" data-app="system-preferences" title="系统设置"><img src="/icons/system-preferences" alt=""><i class="dot"></i></div>
+</div>
+
+<div id="desktop-icons">
+  <button class="desk-icon" data-open="appstore" title="双击打开 App Store"><img src="/icons/appstore" alt=""><span>App Store</span></button>
+  <button class="desk-icon" data-open="system-preferences" title="双击打开系统设置"><img src="/icons/system-preferences" alt=""><span>系统设置</span></button>
+  <button class="desk-icon" data-open="mousepad" title="双击运行文本编辑器"><em class="doc-icon">≡</em><span>文本编辑器</span></button>
+  <button class="desk-icon" data-open="terminal" title="双击打开终端"><img src="/icons/terminal" alt=""><span>终端</span></button>
+</div>
+
+<div id="settings" class="desk-window settings2" hidden style="left:140px;top:70px;width:880px;height:610px">
+  <div class="win-titlebar" data-drag="settings">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">系统设置</span>
+  </div>
+  <div class="window-body settings-body">
+    <aside class="settings-side">
+      <div class="profile"><span class="avatar" data-pd-initials>PD</span><div><b data-pd-user>账户</b><small>管理员</small></div></div>
+      <nav>
+        <span class="nav-group">账户</span>
+        <button class="active" data-pane="about">关于本机</button>
+        <button data-pane="users">用户与群组</button>
+        <span class="nav-group">系统</span>
+        <button data-pane="appearance">外观</button>
+        <button data-pane="desktop">桌面与程序坞</button>
+        <button data-pane="displays">显示器</button>
+        <button data-pane="sound">声音</button>
+        <button data-pane="network">网络</button>
+        <button data-pane="keyboard">键盘</button>
+        <button data-pane="time">时间与地区</button>
+      </nav>
+    </aside>
+    <section class="settings-main">
+      <h2 id="pane-title">关于本机</h2>
+
+      <div class="pane" id="pane-about">
+        <div class="about-hero"><div class="big-logo">P</div><div><h3>PandaDesk</h3><p>macOS Ventura 风格远程工作站</p></div></div>
+        <div class="card"><dl>
+          <dt>系统版本</dt><dd id="sys-os">–</dd>
+          <dt>内核</dt><dd id="sys-kernel">–</dd>
+          <dt>主机名</dt><dd id="sys-host">–</dd>
+          <dt>会话用户</dt><dd id="sys-user">–</dd>
+          <dt>显示</dt><dd id="sys-display">–</dd>
+          <dt>运行时长</dt><dd id="sys-uptime">–</dd>
+        </dl></div>
+      </div>
+
+      <div class="pane" id="pane-users" hidden>
+        <div class="card user-card">
+          <span class="avatar big" data-pd-initials>PD</span>
+          <div><b data-pd-user>账户</b><small>本地管理员 · 自动登录</div>
+        </div>
+        <div class="card">
+          <div class="row"><span>全名</span><input id="user-name" class="text-field" value=""></div>
+          <div class="row"><span>账户类型</span><em>管理员</em></div>
+          <div class="row"><span>访客账户</span><label class="switch"><input type="checkbox"><i></i></label></div>
+        </div>
+        <p class="hint">账户信息保存在本地，用于锁屏与“关于本机”显示。</p>
+      </div>
+
+      <div class="pane" id="pane-appearance" hidden>
+        <p class="group-label">外观</p>
+        <div class="card mode-cards">
+          <button class="mode-card" data-mode="light"><span class="mode-shot light"></span>浅色</button>
+          <button class="mode-card" data-mode="dark"><span class="mode-shot dark"></span>深色</button>
+          <button class="mode-card" data-mode="auto"><span class="mode-shot auto"></span>自动</button>
+        </div>
+        <p class="group-label">强调色</p>
+        <div class="card accent-row">
+          <button class="accent" data-accent="#0a84ff" style="--c:#0a84ff"></button>
+          <button class="accent" data-accent="#8e5af7" style="--c:#8e5af7"></button>
+          <button class="accent" data-accent="#ff375f" style="--c:#ff375f"></button>
+          <button class="accent" data-accent="#ff9f0a" style="--c:#ff9f0a"></button>
+          <button class="accent" data-accent="#30d158" style="--c:#30d158"></button>
+          <button class="accent" data-accent="#98989d" style="--c:#98989d"></button>
+        </div>
+        <p class="group-label">壁纸</p>
+        <div class="card wallpaper-row" id="wallpaper-row">
+          <button class="wall" data-wall="default"><img src="/wallpaper.jpg" alt=""></button>
+          <button class="wall" data-wall="ventura"><span class="w grad-ventura"></span></button>
+          <button class="wall" data-wall="sonoma"><span class="w grad-sonoma"></span></button>
+          <button class="wall" data-wall="graphite"><span class="w grad-graphite"></span></button>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-desktop" hidden>
+        <p class="group-label">程序坞</p>
+        <div class="card">
+          <div class="row"><span>位置</span><div class="seg" id="dock-pos"><button data-pos="left">左</button><button data-pos="bottom" class="active">下</button><button data-pos="right">右</button></div></div>
+          <div class="row"><span>大小</span><input id="dock-size" type="range" min="36" max="72" value="52"><em id="dock-size-val">52</em></div>
+          <div class="row"><span>放大</span><label class="switch"><input id="dock-magnify" type="checkbox" checked><i></i></label></div>
+          <div class="row"><span>自动隐藏</span><label class="switch"><input id="dock-autohide" type="checkbox"><i></i></label></div>
+        </div>
+        <p class="group-label">菜单栏</p>
+        <div class="card"><div class="row"><span>显示 24 小时制</span><label class="switch"><input id="menu-24h" type="checkbox"><i></i></label></div></div>
+      </div>
+
+      <div class="pane" id="pane-displays" hidden>
+        <div class="card display-card">
+          <span class="monitor-art"></span>
+          <div><b>PandaDesk 内置显示器</b><small id="disp-current">1920 × 1080 · 60 Hz · sRGB</small></div>
+        </div>
+        <div class="card">
+          <div class="row"><span>分辨率</span><select id="disp-modes"></select></div>
+          <p class="hint" id="disp-mode-hint">切换会重建虚拟屏幕，已有窗口按比例缩放。</p>
+          <div class="row"><span>清晰度</span>
+            <div class="seg" id="disp-quality">
+              <button data-level="standard">标准</button>
+              <button data-level="high">高清</button>
+              <button data-level="ultra">超清</button>
+            </div>
+          </div>
+          <div class="row"><span>实时带宽</span><em id="disp-kbps">– kbps</em></div>
+          <p class="hint" id="disp-quality-hint">超清为 2x 采样，会显著增加带宽。</p>
+        </div>
+        <div class="card">
+          <div class="row"><span>亮度</span><input id="brightness" type="range" min="40" max="100" value="100"><em id="brightness-val">100%</em></div>
+          <div class="row"><span>夜览</span><label class="switch"><input id="nightshift" type="checkbox"><i></i></label></div>
+          <div class="row"><span>True Tone</span><label class="switch"><input type="checkbox" checked><i></i></label></div>
+        </div>
+        <p class="hint">亮度与夜览以图层滤镜实时生效；清晰度与分辨率由服务端会话生效。</p>
+      </div>
+
+      <div class="pane" id="pane-sound" hidden>
+        <div class="card">
+          <div class="row"><span>输出设备</span><select id="sound-out"><option>PandaDesk 虚拟音频</option></select></div>
+          <div class="row"><span>输出音量</span><input id="volume" type="range" min="0" max="100" value="60"><em id="volume-val">60%</em></div>
+          <div class="row"><span>播放用户界面声音</span><label class="switch"><input id="ui-sound" type="checkbox" checked><i></i></label></div>
+        </div>
+        <button class="pill-btn" id="sound-test">播放提示音</button>
+      </div>
+
+      <div class="pane" id="pane-network" hidden>
+        <div class="card">
+          <div class="row"><span>Wi-Fi</span><label class="switch"><input id="wifi-toggle" type="checkbox" checked><i></i></label></div>
+          <div class="row"><span>网络名称</span><em>PandaDesk-NAT</em></div>
+          <div class="row"><span>主机</span><dd id="net-host">–</dd></div>
+          <div class="row"><span>服务端口</span><em>7788 / WebSocket</em></div>
+          <div class="row"><span>实时 RTT</span><dd id="net-rtt">–</dd></div>
+        </div>
+        <button class="pill-btn" id="net-test">测速（TTFB）</button><span class="status" id="net-status"></span>
+      </div>
+
+      <div class="pane" id="pane-keyboard" hidden>
+        <div class="card shortcut-card">
+          <div class="row"><span>Spotlight 搜索</span><em>⌘ Space</em></div>
+          <div class="row"><span>新建 Safari 标签</span><em>⌘ T</em></div>
+          <div class="row"><span>关闭窗口 / 标签</span><em>⌘ W</em></div>
+          <div class="row"><span>聚焦地址栏</span><em>⌘ L</em></div>
+          <div class="row"><span>任务控制</span><em>⌃ ↑</em></div>
+          <div class="row"><span>切换桌面</span><em>⌃ ← / →</em></div>
+        </div>
+        <div class="card"><div class="row"><span>启用 ⌘Space 与快捷键</span><label class="switch"><input id="keys-toggle" type="checkbox" checked><i></i></label></div></div>
+      </div>
+
+      <div class="pane" id="pane-time" hidden>
+        <div class="card">
+          <div class="row"><span>时区</span><select id="tz-select"></select></div>
+          <div class="row"><span>当前时间</span><em id="tz-now">–</em></div>
+        </div>
+        <p class="hint">修改后立即生效，影响时钟与服务器上新启动的程序。</p>
+        <p class="status" id="tz-status"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="store" class="desk-window" hidden style="left:170px;top:92px;width:980px;height:620px">
+  <div class="win-titlebar" data-drag="store">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">App Store</span>
+  </div>
+  <div class="window-body store">
+    <aside class="store-side">
+      <div class="store-user"><img src="/icons/appstore" alt=""><div><b data-pd-user>账户</b><small>本地账户</small></div></div>
+      <nav>
+        <button class="active" data-tab="discover">精选</button>
+        <button data-tab="search">搜索</button>
+        <button data-tab="installed">已安装</button>
+        <button data-tab="updates">更新<span class="badge" id="upd-count" hidden>0</span></button>
+        <button data-tab="sources">软件源</button>
+      </nav>
+      <div class="store-side-foot">AppStream · apt · Flathub</div>
+    </aside>
+    <section class="store-main">
+      <div class="store-head">
+        <h2 id="store-title">精选</h2>
+        <label class="store-searchbox">
+          <svg viewBox="0 0 16 16" width="13" height="13"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m10.3 10.3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="store-search" type="search" placeholder="搜索应用与软件包" spellcheck="false">
+        </label>
+      </div>
+      <div class="store-page" id="store-discover">
+        <div class="store-hero" id="store-hero"></div>
+        <div class="sect-head"><h3>编辑推荐</h3><span class="hint" id="store-note"></span></div>
+        <div class="app-grid" id="app-grid"></div>
+      </div>
+      <div class="store-page" id="store-installed" hidden>
+        <div class="sect-head"><h3>已安装的桌面应用</h3><span class="hint" id="installed-note"></span></div>
+        <div class="app-grid" id="installed-grid"></div>
+      </div>
+      <div class="store-page" id="store-updates" hidden>
+        <div class="sect-head"><h3>可用更新</h3><span class="hint" id="updates-note"></span></div>
+        <div id="updates-list"></div>
+      </div>
+      <div class="store-page" id="store-sources" hidden>
+        <p class="hint">当前 apt 源，点击“测速”采样一次 TTFB。</p>
+        <div id="source-list" class="source-list"></div>
+        <h3 class="sect-sub">内置镜像</h3>
+        <div id="mirror-list" class="source-list"></div>
+      </div>
+      <div class="store-page store-detail" id="store-detail" hidden></div>
+    </section>
+  </div>
+</div>
+
+<div id="finder" class="desk-window" hidden style="left:120px;top:110px;width:820px;height:520px">
+  <div class="win-titlebar" data-drag="finder">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">访达</span>
+  </div>
+  <div class="window-body">
+    <div id="finder-root" class="finder-root"></div>
+  </div>
+</div>
+
+<div id="calculator" class="desk-window" hidden style="left:960px;top:130px;width:300px;height:492px">
+  <div class="win-titlebar" data-drag="calculator">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">计算器</span>
+  </div>
+  <div class="calc-body">
+    <button class="calc-sci-toggle" id="calc-sci">科学</button>
+    <div class="calc-sci" id="calc-sci-panel" hidden>
+      <button data-sci="sin(">sin</button><button data-sci="cos(">cos</button><button data-sci="tan(">tan</button><button data-sci="ln(">ln</button>
+      <button data-sci="log(">log</button><button data-sci="sqrt(">√</button><button data-sci="^">xʸ</button><button data-sci="π">π</button>
+      <button data-sci="(">(</button><button data-sci=")">)</button><button data-sci="e">e</button><button data-sci="!">n!</button>
+    </div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-keys">
+      <button data-key="clear" class="fn">AC</button><button data-key="sign" class="fn">±</button><button data-key="percent" class="fn">%</button><button data-key="/" class="op">÷</button>
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="*" class="op">×</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="-" class="op">−</button>
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="+" class="op">+</button>
+      <button data-key="0" class="zero">0</button><button data-key=".">.</button><button data-key="=" class="op">=</button>
+    </div>
+  </div>
+</div>
+
+<div id="wallpaper-layer" hidden></div>
+<div id="dim-layer"></div>
+
+<div id="notes" class="desk-window" hidden style="left:220px;top:110px;width:780px;height:520px">
+  <div class="win-titlebar" data-drag="notes">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">备忘录</span>
+  </div>
+  <div class="window-body notes-body">
+    <aside>
+      <div class="notes-head"><b>所有备忘录</b><button id="note-add" title="新建">＋</button></div>
+      <div id="notes-list"></div>
+    </aside>
+    <section class="note-editor">
+      <input id="note-title" class="note-title" placeholder="标题" spellcheck="false">
+      <textarea id="note-text" class="note-text" placeholder="写点什么…" spellcheck="false"></textarea>
+      <span class="note-meta" id="note-meta"></span>
+    </section>
+  </div>
+</div>
+
+<div id="reminders" class="desk-window" hidden style="left:300px;top:130px;width:520px;height:480px">
+  <div class="win-titlebar" data-drag="reminders">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title">提醒事项</span>
+  </div>
+  <div class="window-body reminders-body">
+    <div class="rem-head"><h2>今天</h2><span id="rem-count" class="hint"></span></div>
+    <div id="rem-list" class="rem-list"></div>
+    <div class="rem-add"><input id="rem-input" placeholder="新建提醒事项" spellcheck="false"><button id="rem-add-btn">添加</button></div>
+  </div>
+</div>
+
+<div id="preview" class="desk-window" hidden style="left:180px;top:90px;width:820px;height:600px">
+  <div class="win-titlebar" data-drag="preview">
+    <span class="lights"><i class="light red"></i><i class="light yellow"></i><i class="light green"></i></span>
+    <span class="win-title" id="preview-title">预览</span>
+  </div>
+  <div class="preview-body"><img id="preview-img" alt=""><p id="preview-hint" class="hint">双击图片或 PDF 文件预览</p></div>
+  <div class="preview-bar"><span id="preview-meta">–</span><button id="preview-zoom" class="pill-btn">适应窗口</button></div>
+</div>
+
+<div id="launchpad" hidden>
+  <input id="lp-search" placeholder="搜索" spellcheck="false">
+  <div id="lp-grid" class="lp-grid"></div>
+</div>
+
+<div id="mission" hidden>
+  <div class="mission-head"><b>任务控制</b><span class="hint">点击窗口切换，按 Esc 退出</span></div>
+  <div id="mission-grid" class="mission-grid"></div>
+  <div id="mission-spaces" class="mission-spaces"></div>
+</div>
+
+<div id="control-center" class="cc-panel" hidden>
+  <div class="cc-grid">
+    <div class="cc-tile">
+      <button class="cc-toggle on" data-cc="wifi"><svg viewBox="0 0 16 16"><path d="M8 13.2 5.6 10.4a3.6 3.6 0 0 1 4.8 0L8 13.2ZM4 8.6 2.2 6.5a8.5 8.5 0 0 1 11.6 0L12 8.6a5.9 5.9 0 0 0-8 0Z"/></svg><span>Wi‑Fi</span><small>PandaDesk-NAT</small></button>
+      <button class="cc-toggle" data-cc="bt"><svg viewBox="0 0 16 16"><path d="M7 2 11 6 7 10V2Zm0 0v12M7 10l4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>蓝牙</span><small>关闭</small></button>
+      <button class="cc-toggle" data-cc="air"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.6"/><path d="M4.6 4.6a5 5 0 0 0 0 6.8M11.4 4.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>隔空投送</span><small>仅联系人</small></button>
+    </div>
+    <div class="cc-tile">
+      <button class="cc-toggle" data-cc="stage"><span>台前调度</span><small>关闭</small></button>
+      <button class="cc-toggle" data-cc="dark"><span>深色模式</span><small>跟随系统</small></button>
+    </div>
+    <div class="cc-tile cc-wide">
+      <div class="cc-slider-row"><span>亮度</span><input id="cc-brightness" type="range" min="40" max="100" value="100"></div>
+      <div class="cc-slider-row"><span>音量</span><input id="cc-volume" type="range" min="0" max="100" value="60"></div>
+    </div>
+    <div class="cc-tile cc-wide cc-now"><div><small>正在播放</small><b>Nothing Playing</b></div><button class="cc-play">▶</button></div>
+  </div>
+</div>
+
+<div id="notify-center" class="nc-panel" hidden>
+  <div class="nc-head"><b id="nc-date">–</b><button id="nc-clear">清除</button></div>
+  <div id="nc-list"></div>
+</div>
+
+<div id="spotlight" hidden>
+  <div class="spot-panel">
+    <div class="spot-input-row"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.4 10.4 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="spot-input" placeholder="Spotlight 搜索" spellcheck="false"></div>
+    <div id="spot-results" class="spot-results"></div>
+  </div>
+</div>
+
+<div id="cursor" aria-hidden="true"></div>
+
+<div id="boot-screen" class="ui-shell" hidden></div>
+<div id="login-screen" class="ui-shell" hidden></div>
+<div id="lock-screen" class="ui-shell" hidden></div>
+<div id="about-panel" class="ui-shell" hidden></div>
+<div id="report-window" class="ui-shell" hidden></div>
+<div id="envtest-page" hidden></div>
+
+<div id="hud">
+  <span id="status" class="dot"></span>
+  <span id="session">连接中…</span>
+  <span>RTT <b id="rtt">–</b></span>
+  <span><b id="kbps">0KB/s</b></span>
+  <span><b id="windows">0</b> 窗口</span>
+  <span id="echo" class="echo" hidden></span>
+  <span id="fps" hidden>0</span>
+</div>
+<script src="/fileicons.js"></script>
+<script src="/finder.js"></script>
+<script src="/ui-shell.js"></script>
+<script src="/downloads.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+$ pgrep -f /opt/vscode
+34765 /bin/bash -c cd /home/user/Doubao/chats/38457830788066818/PandaDesk && OLD=$(pgrep -f "target/debug/pandadesk serve" | head -1) && kill $OLD; sleep 3; (PANDADESK_DISPLAY=:102 setsid ./target/debug/pandadesk serve 127.0.0.1:7788 > scripts/server.log 2>&1 < /dev/null &); sleep 12; sudo -n -u pandadesk env DISPLAY=:102 /opt/vscode/bin/code --no-sandbox --disable-gpu --disable-dev-shm-usage --user-data-dir=/home/pandadesk/.vscode-pd --window-size=1600,900 --force-device-scale-factor=1 --disable-extensions /home/user/Doubao/chats/38457830788066818/PandaDesk > /tmp/vscode-v13.log 2>&1 & sleep 34; PDPORT=9754 timeout 850 python3 scripts/shots_v13a.py > scripts/log_v13a.txt 2>&1; echo EXIT=$?; grep -E "→|·|!" scripts/log_v13a.txt | tail -20 __cc_rc=$?; pwd > '/tmp/cc_bash_pwd_2063065636.txt' 2>/dev/null; exit $__cc_rc
+35323 /bin/sh -c echo "$ pgrep -f /opt/vscode"; pgrep -af "/opt/vsc[o]de"; echo "[exit=$?]"; echo "---"; pgrep -c -f "/opt/vsc[o]de" || echo "计数 0"
+[exit=0]
+---
+2

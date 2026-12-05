@@ -1,0 +1,859 @@
+/* ==========================================================================
+   PandaDesk UI Shell — 开机 / 登录 / 锁屏 / 关于本机 / 系统报告 / 菜单栏下拉
+   仅外壳样式；不覆盖 style.css 中已有规则。
+   ========================================================================== */
+
+:root {
+  --shell-font: -apple-system, "SF Pro Text", "PingFang SC", Inter, "Noto Sans SC", sans-serif;  --shell-ink: #1d1d1f;
+  --shell-muted: #6e6e73;
+  --shell-line: rgba(0, 0, 0, 0.10);
+  --shell-panel: rgba(246, 246, 248, 0.94);
+  --shell-menu: rgba(250, 250, 252, 0.96);
+  --shell-accent: #0a84ff;
+  --shell-danger: #ff3b30;
+  --shell-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+body[data-theme='dark'] {
+  --shell-ink: #f5f5f7;
+  --shell-muted: #a1a1a6;
+  --shell-line: rgba(255, 255, 255, 0.10);
+  --shell-panel: rgba(44, 44, 46, 0.94);
+  --shell-menu: rgba(44, 44, 46, 0.96);
+}
+
+.ui-shell {
+  font-family: var(--shell-font);
+  color: var(--shell-ink);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   开机画面
+   时间轴：0ms 纯黑 → 120ms logo 淡入(600ms) → 200ms 进度条(2200ms)
+          → 2600ms 闪光 120ms + 淡出 220ms
+   -------------------------------------------------------------------------- */
+#boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 220ms ease;
+}
+
+#boot-screen.fade {
+  opacity: 0;
+}
+
+.boot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+}
+
+.boot-logo {
+  width: 72px;
+  height: 72px;
+  fill: #f5f5f7;
+}
+
+.boot-logo path {
+  fill: #f5f5f7;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.boot-logo.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.boot-bar {
+  width: 180px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.boot-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), #ffffff);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  transition: width 2200ms cubic-bezier(0.4, 0, 0.2, 1), filter 200ms ease;
+}
+
+.boot-bar i.hot {
+  filter: brightness(1.18);
+}
+
+/* 进度满后的整屏白光：0 → 0.85 → 0，120ms */
+#boot-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boot-flash.on {
+  animation: boot-flash 120ms ease-out forwards;
+}
+
+@keyframes boot-flash {
+  0%   { opacity: 0; }
+  50%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   登录 / 锁屏
+   -------------------------------------------------------------------------- */
+#login-screen,
+#lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-backdrop {
+  position: absolute;
+  inset: -6%;
+  background: url("/wallpaper.jpg") center / cover no-repeat, #2b2c2e;
+  filter: blur(26px) saturate(112%) brightness(0.86);
+  transform: scale(1.04);
+}
+
+/* 开机后登录入场：壁纸从模糊放大态解到清晰；卡片元素分级上浮淡入。
+   仅作用于 #login-screen 本次开机后的首次展示，锁屏/重登不复用。 */
+#login-screen.boot-intro .login-backdrop {
+  filter: blur(20px) saturate(0.9) brightness(0.86);
+  transform: scale(1.06);
+  transition: filter 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#login-screen.boot-intro.intro-done .login-backdrop {
+  filter: blur(0px) saturate(1) brightness(0.86);
+  transform: scale(1);
+}
+
+#login-screen.boot-intro .login-avatar,
+#login-screen.boot-intro .login-name,
+#login-screen.boot-intro .login-field,
+#login-screen.boot-intro .login-error,
+#login-screen.boot-intro .login-row {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+#login-screen.boot-intro.intro-done .login-avatar {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms,
+              transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+#login-screen.boot-intro.intro-done .login-name {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 250ms,
+              transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
+}
+
+#login-screen.boot-intro.intro-done .login-field,
+#login-screen.boot-intro.intro-done .login-error {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 320ms,
+              transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 320ms;
+}
+
+#login-screen.boot-intro.intro-done .login-row {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 420ms,
+              transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 420ms;
+}
+
+#login-screen::after,
+#lock-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.28));
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 30px 44px 26px;
+  border-radius: 20px;
+  background: rgba(246, 246, 248, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(30px) saturate(115%);
+  -webkit-backdrop-filter: blur(34px) saturate(160%);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #1d1d1f;
+}
+
+body[data-theme='dark'] .login-card {
+  background: rgba(38, 38, 42, 0.78);
+}
+
+.login-avatar {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(165deg, #9a9aa0, #5c5c63);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+
+.login-glyph {
+  width: 58px;
+  height: 58px;
+  margin-top: 12px;
+  opacity: 0.92;
+}
+
+.login-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.login-letter {
+  font-size: 38px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.login-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+}
+
+.login-field {
+  width: 240px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--shell-ink);
+  font-size: 14px;
+  font-family: var(--shell-font);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body[data-theme='dark'] .login-field {
+  background: rgba(20, 20, 22, 0.6);
+}
+
+.login-field:focus {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+.login-field.field-error {
+  border-color: var(--shell-danger);
+  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.22);
+}
+
+.login-error {
+  width: 240px;
+  font-size: 12.5px;
+  color: var(--shell-danger);
+  text-align: center;
+  min-height: 16px;
+}
+
+.login-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  justify-content: flex-end;
+}
+
+.shell-btn {
+  height: 30px;
+  padding: 0 16px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--shell-ink);
+  font-size: 13px;
+  font-family: var(--shell-font);
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+body[data-theme='dark'] .shell-btn {
+  background: rgba(60, 60, 64, 0.7);
+}
+
+.shell-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+body[data-theme='dark'] .shell-btn:hover {
+  background: rgba(72, 72, 76, 0.85);
+}
+
+.shell-btn.primary {
+  background: var(--shell-accent);
+  border-color: transparent;
+  color: #fff;
+  min-width: 88px;
+}
+
+.shell-btn.primary:hover {
+  background: #1a8cff;
+}
+
+.shell-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@keyframes shell-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+.login-card.shake {
+  animation: shell-shake 0.35s ease;
+}
+
+/* --------------------------------------------------------------------------
+   关于本机
+   -------------------------------------------------------------------------- */
+#about-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.about-card {
+  width: 320px;
+  padding: 28px 28px 22px;
+  border-radius: 14px;
+  background: var(--shell-panel);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  box-shadow:
+    0 0 0 0.5px var(--shell-line),
+    0 18px 44px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.about-logo {
+  width: 40px;
+  height: 40px;
+  fill: var(--shell-ink);
+}
+
+.about-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 6px 0 10px;
+}
+
+.about-rows {
+  width: 100%;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.about-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.about-row dt {
+  color: var(--shell-muted);
+  flex: none;
+}
+
+.about-row dd {
+  margin: 0;
+  text-align: right;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   系统报告
+   -------------------------------------------------------------------------- */
+#report-window {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.report-card {
+  width: 860px;
+  height: 560px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--shell-panel);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  box-shadow:
+    0 0 0 0.5px var(--shell-line),
+    0 24px 60px rgba(0, 0, 0, 0.34);
+  display: flex;
+}
+
+.report-side {
+  width: 172px;
+  flex: none;
+  padding: 14px 10px;
+  border-right: 0.5px solid var(--shell-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report-tab {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--shell-ink);
+  font-size: 13px;
+  font-family: var(--shell-font);
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.report-tab.active {
+  background: rgba(10, 132, 255, 0.14);
+  color: var(--shell-accent);
+  font-weight: 600;
+}
+
+.report-body {
+  flex: 1;
+  padding: 18px 22px;
+  overflow: auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-table th,
+.report-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--shell-line);
+  vertical-align: middle;
+}
+
+.report-table th {
+  color: var(--shell-muted);
+  font-weight: 500;
+  width: 38%;
+}
+
+.report-table td {
+  color: var(--shell-ink);
+}
+
+.report-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-bar-track {
+  width: 160px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--shell-line);
+  overflow: hidden;
+}
+
+.report-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--shell-accent);
+}
+
+/* --------------------------------------------------------------------------
+   菜单栏下拉
+   -------------------------------------------------------------------------- */
+.mb-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mb-title {
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: default;
+  color: rgba(29, 29, 31, 0.88);
+}
+
+body[data-theme='dark'] .mb-title {
+  color: rgba(245, 245, 247, 0.88);
+}
+
+.mb-menu.open > .mb-title,
+.mb-menu:hover > .mb-title {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+body[data-theme='dark'] .mb-menu.open > .mb-title,
+body[data-theme='dark'] .mb-menu:hover > .mb-title {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mb-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 210px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--shell-menu);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  box-shadow: var(--shell-shadow);
+  border: 0.5px solid var(--shell-line);
+  display: none;
+  z-index: 250;
+}
+
+.mb-menu.open .mb-dropdown {
+  display: block;
+}
+
+.mb-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  border-radius: 4px;
+  color: var(--shell-ink);
+  font-size: 13px;
+  font-family: var(--shell-font);
+  text-align: left;
+  cursor: default;
+}
+
+.mb-item:hover:not(.disabled) {
+  background: var(--shell-accent);
+  color: #fff;
+}
+
+.mb-item.disabled {
+  color: var(--shell-muted);
+  opacity: 0.55;
+}
+
+.mb-shortcut {
+  font-size: 12.5px;
+  color: var(--shell-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-item:hover:not(.disabled) .mb-shortcut {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mb-sep {
+  height: 0.5px;
+  margin: 5px 8px;
+  background: var(--shell-line);
+}
+
+/* --------------------------------------------------------------------------
+   环境自证页
+   -------------------------------------------------------------------------- */
+body.envtest-mode #menubar,
+body.envtest-mode #dock,
+body.envtest-mode #desktop-icons,
+body.envtest-mode #hud,
+body.envtest-mode #screen {
+  display: none !important;
+}
+
+#envtest-page {
+  position: fixed;
+  inset: 0;
+  z-index: 310;
+  padding: 0;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-family: var(--shell-font);
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+body[data-theme='dark'] #envtest-page {
+  background: #1c1c1e;
+  color: #f5f5f7;
+}
+
+#envtest-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.envtest-card {
+  width: 100%;
+  max-width: 980px;
+  margin: 60px 40px;
+  padding: 34px 40px 26px;
+  border-radius: 14px;
+  background: #fff;
+  border: 0.5px solid rgba(0, 0, 0, 0.10);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
+}
+
+body[data-theme='dark'] .envtest-card {
+  background: #2c2c2e;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+#envtest-page h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.envtest-sub {
+  margin: 0 0 20px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #6e6e73;
+}
+
+.envtest-sub code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.envtest-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.10);
+  font-size: 12px;
+  color: #6e6e73;
+}
+
+.envtest-table {
+  width: 100%;
+  max-width: 860px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.envtest-table th,
+.envtest-table td {
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.12);
+  vertical-align: top;
+}
+
+body[data-theme='dark'] .envtest-table th,
+body[data-theme='dark'] .envtest-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.envtest-table th {
+  width: 180px;
+  color: #6e6e73;
+  font-weight: 500;
+}
+
+body[data-theme='dark'] .envtest-table th {
+  color: #a1a1a6;
+}
+
+.envtest-ua {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.envtest-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6e6e73;
+}
+
+/* --------------------------------------------------------------------------
+   Toast
+   -------------------------------------------------------------------------- */
+#ui-toast {
+  position: fixed;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 320;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(30, 30, 32, 0.86);
+  color: #fff;
+  font-size: 13px;
+  font-family: var(--shell-font);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#ui-toast.show {
+  opacity: 1;
+}
+
+/* 登录窗底部按钮：macOS 强调蓝 */
+.login-row .shell-btn {
+  height: 28px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #0a84ff;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.login-row .shell-btn:hover {
+  background: #0a74e0;
+}
+
+/* --------------------------------------------------------------------------
+   层级修正：菜单栏必须压在所有窗口之上，下拉才不会被窗口裁掉
+   -------------------------------------------------------------------------- */
+#menubar {
+  z-index: 1200;
+}
+
+#login-screen,
+#lock-screen {
+  z-index: 1300;
+}
+
+#boot-screen {
+  z-index: 1400;
+}
+
+/* 外观面板里的模式预览小样 */
+.mode-shot.light {
+  background: linear-gradient(180deg, #ffffff 0 62%, #ececf0 62% 100%);
+}
+
+.mode-shot.dark {
+  background: linear-gradient(180deg, #3a3a3c 0 62%, #1c1c1e 62% 100%);
+}
+
+.mode-shot.auto {
+  background: linear-gradient(90deg, #ffffff 0 50%, #1c1c1e 50% 100%);
+}
+
+/* 深色下菜单栏提高不透明度，保证文字对比 */
+body[data-theme='dark'] #menubar {
+  background: rgba(22, 22, 24, 0.80);
+}
+
+/* --------------------------------------------------------------------------
+   无障碍：减少动态效果 → 全部动画归零，直接终态
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #boot-screen,
+  #boot-screen *,
+  #login-screen.boot-intro,
+  #login-screen.boot-intro * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .boot-logo {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #login-screen.boot-intro .login-backdrop,
+  #login-screen.boot-intro .login-avatar,
+  #login-screen.boot-intro .login-name,
+  #login-screen.boot-intro .login-field,
+  #login-screen.boot-intro .login-error,
+  #login-screen.boot-intro .login-row {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

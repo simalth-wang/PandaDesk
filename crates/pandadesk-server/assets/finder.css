@@ -1,0 +1,483 @@
+/* PandaDesk 访达增强 UI —— macOS Sonoma 风格，浅/深双主题。
+   约定尺寸：工具栏 52px · 侧栏 190px · 行高 28px · 选中 #0a84ff */
+
+.pf-body-host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pf-root {
+  --pf-bg: #f5f5f7;
+  --pf-panel: rgba(255, 255, 255, 0.72);
+  --pf-toolbar: rgba(246, 246, 248, 0.82);
+  --pf-sidebar: rgba(238, 238, 242, 0.72);
+  --pf-line: rgba(0, 0, 0, 0.10);
+  --pf-ink: #1d1d1f;
+  --pf-muted: #86868b;
+  --pf-hover: rgba(0, 0, 0, 0.06);
+  --pf-active: #0a84ff;
+  --pf-active-ink: #ffffff;
+  --pf-input: rgba(255, 255, 255, 0.85);
+  --pf-card: rgba(255, 255, 255, 0.86);
+  --pf-banner-bg: rgba(255, 226, 226, 0.9);
+  --pf-banner-ink: #a02020;
+  --pf-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  color: var(--pf-ink);
+  background: var(--pf-bg);
+  overflow: hidden;
+}
+
+body[data-theme='dark'] .pf-root {
+  --pf-bg: #1c1c1e;
+  --pf-panel: rgba(44, 44, 46, 0.72);
+  --pf-toolbar: rgba(50, 50, 52, 0.82);
+  --pf-sidebar: rgba(34, 34, 36, 0.72);
+  --pf-line: rgba(255, 255, 255, 0.10);
+  --pf-ink: #eceef1;
+  --pf-muted: #98989e;
+  --pf-hover: rgba(255, 255, 255, 0.08);
+  --pf-active: #0a84ff;
+  --pf-active-ink: #ffffff;
+  --pf-input: rgba(28, 28, 30, 0.85);
+  --pf-card: rgba(58, 58, 60, 0.88);
+  --pf-banner-bg: rgba(120, 30, 30, 0.55);
+  --pf-banner-ink: #ffb4b4;
+  --pf-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 工具栏（52px） ---------- */
+
+.pf-toolbar {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--pf-toolbar);
+  border-bottom: 1px solid var(--pf-line);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.pf-tb-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pf-ink);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pf-tb-btn:hover:not(:disabled) { background: var(--pf-hover); }
+.pf-tb-btn:disabled { opacity: 0.32; cursor: default; }
+
+.pf-pathwrap { position: relative; flex: 1 1 220px; min-width: 120px; }
+
+.pf-path,
+.pf-search,
+.pf-goto-input {
+  width: 100%;
+  height: 28px;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  background: var(--pf-input);
+  color: var(--pf-ink);
+  padding: 0 10px;
+  font-size: 13px;
+  outline: none;
+}
+.pf-path:focus, .pf-search:focus, .pf-goto-input:focus {
+  border-color: var(--pf-active);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+}
+
+.pf-searchwrap { position: relative; flex: 1 1 180px; display: flex; align-items: center; gap: 6px; }
+
+.pf-mode {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.pf-mode button {
+  border: none;
+  background: transparent;
+  color: var(--pf-muted);
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.pf-mode button.active { background: var(--pf-hover); color: var(--pf-ink); }
+
+.pf-views {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.pf-views button {
+  width: 30px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--pf-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.pf-views button.active { background: var(--pf-hover); }
+
+.pf-sort {
+  flex: none;
+  height: 28px;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  background: var(--pf-input);
+  color: var(--pf-ink);
+  font-size: 12px;
+  padding: 0 6px;
+  outline: none;
+}
+
+/* ---------- 自动补全下拉 ---------- */
+
+.pf-ac {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 10px;
+  box-shadow: var(--pf-shadow);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  overflow: hidden;
+}
+.pf-ac-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.pf-ac-item:hover { background: var(--pf-hover); }
+
+/* ---------- 主体：侧栏 190px ---------- */
+
+.pf-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.pf-sidebar {
+  width: 190px;
+  flex: none;
+  background: var(--pf-sidebar);
+  border-right: 1px solid var(--pf-line);
+  padding: 10px 8px;
+  overflow-y: auto;
+}
+
+.pf-nav button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--pf-ink);
+  text-align: left;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.pf-nav button:hover { background: var(--pf-hover); }
+.pf-nav button.active { background: var(--pf-hover); font-weight: 500; }
+
+.pf-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- 错误提示条 ---------- */
+
+.pf-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pf-banner-bg);
+  color: var(--pf-banner-ink);
+  font-size: 13px;
+}
+.pf-banner-icon { font-size: 15px; }
+
+/* ---------- 内容区 ---------- */
+
+.pf-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+.pf-empty, .pf-col-empty {
+  color: var(--pf-muted);
+  text-align: center;
+  padding: 30px 0;
+}
+
+.pf-group-title {
+  color: var(--pf-muted);
+  font-size: 12px;
+  padding: 10px 6px 4px;
+}
+
+/* ---------- 列表行（行高 28px） ---------- */
+
+.pf-row {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  cursor: default;
+  gap: 6px;
+}
+.pf-row:hover { background: var(--pf-hover); }
+.pf-row.selected { background: var(--pf-active); color: var(--pf-active-ink); }
+.pf-row.selected .pf-rel, .pf-row.selected .pf-c-size, .pf-row.selected .pf-c-time { color: var(--pf-active-ink); opacity: 0.85; }
+
+.pf-head { color: var(--pf-muted); font-size: 12px; cursor: default; }
+.pf-head:hover { background: transparent; }
+.pf-head [data-sort] { cursor: pointer; }
+.pf-head [data-sort]:hover { color: var(--pf-ink); }
+
+.pf-c-name { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pf-c-size { flex: 0 0 90px; text-align: right; color: var(--pf-muted); }
+.pf-c-time { flex: 0 0 130px; text-align: right; color: var(--pf-muted); }
+
+.pf-ic { display: inline-flex; width: 18px; height: 18px; flex: none; align-items: center; justify-content: center; }
+.pf-ic img { width: 18px; height: 18px; }
+.pf-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pf-rel {
+  margin-left: 10px;
+  color: var(--pf-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-snippet {
+  margin-left: 10px;
+  color: var(--pf-muted);
+  font-size: 11px;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-row mark {
+  background: rgba(255, 214, 10, 0.55);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.pf-row.selected mark { background: rgba(255, 255, 255, 0.28); }
+
+/* ---------- 分栏视图 ---------- */
+
+.pf-cols { display: flex; gap: 8px; height: 100%; overflow-x: auto; }
+.pf-col {
+  width: 220px;
+  flex: none;
+  border: 1px solid var(--pf-line);
+  border-radius: 10px;
+  background: var(--pf-panel);
+  padding: 6px;
+  overflow-y: auto;
+  align-self: flex-start;
+  max-height: 100%;
+}
+.pf-col-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+}
+.pf-col-row:hover { background: var(--pf-hover); }
+.pf-col-row.active { background: var(--pf-active); color: var(--pf-active-ink); }
+.pf-chevron { margin-left: auto; opacity: 0.5; }
+
+/* ---------- 图标网格 ---------- */
+
+.pf-content[data-view='icons'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+.pf-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: 10px;
+  text-align: center;
+  cursor: default;
+}
+.pf-icon-item:hover { background: var(--pf-hover); }
+.pf-icon-item.selected { background: var(--pf-active); color: var(--pf-active-ink); }
+.pf-icon-item .pf-ic { width: 44px; height: 44px; }
+.pf-icon-item .pf-ic img { width: 44px; height: 44px; }
+.pf-icon-item .pf-txt { font-size: 12px; max-width: 92px; }
+
+/* ---------- 状态栏 / 转圈 ---------- */
+
+.pf-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--pf-muted);
+  font-size: 12px;
+  border-top: 1px solid var(--pf-line);
+}
+.pf-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--pf-line);
+  border-top-color: var(--pf-active);
+  border-radius: 50%;
+  animation: pf-spin 0.8s linear infinite;
+}
+@keyframes pf-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 右键菜单 ---------- */
+
+.pf-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 150px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 10px;
+  box-shadow: var(--pf-shadow);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  padding: 5px;
+}
+.pf-menu button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--pf-ink);
+  text-align: left;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pf-menu button:hover { background: var(--pf-active); color: var(--pf-active-ink); }
+.pf-menu hr { border: none; border-top: 1px solid var(--pf-line); margin: 5px 8px; }
+
+/* ---------- 前往文件夹面板（毛玻璃居中卡片） ---------- */
+
+.pf-goto-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.pf-goto-card {
+  width: 360px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 14px;
+  box-shadow: var(--pf-shadow);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  padding: 18px;
+}
+.pf-goto-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.pf-goto-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.pf-btn {
+  height: 28px;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  background: var(--pf-input);
+  color: var(--pf-ink);
+  padding: 0 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pf-btn.primary { background: var(--pf-active); border-color: var(--pf-active); color: var(--pf-active-ink); }
+
+/* ---------- 重命名行内输入 ---------- */
+
+.pf-rename-input {
+  width: 100%;
+  height: 24px;
+  border: 1px solid var(--pf-active);
+  border-radius: 6px;
+  background: var(--pf-input);
+  color: var(--pf-ink);
+  padding: 0 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+/* ---------- Toast ---------- */
+
+.pf-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 180;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+  border-radius: 10px;
+  box-shadow: var(--pf-shadow);
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--pf-ink);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}

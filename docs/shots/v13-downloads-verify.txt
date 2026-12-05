@@ -1,0 +1,291 @@
+
+============================================================
+== 0. 环境与工具
+============================================================
+2026-12-04T22:27:57+08:00
+HOME=/home/user  DISPLAY=:102  REPO=/home/user/Doubao/chats/38457830788066818/PandaDesk
+Linux vefaas-mslbyq44-u0rfvreg4s-dc9cefo3b2uol2pclnsg-sandbox 6.6.95.bck.4-rc6-amd64 #rc6 SMP Debian 6.6.95.bck.4-rc6 Thu Nov 19 15:10:04 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+--- 工具可用性
+curl -> /usr/bin/curl
+dpkg-deb -> /usr/bin/dpkg-deb
+tar -> /usr/bin/tar
+gio -> /usr/bin/gio
+gtk-launch -> /usr/bin/gtk-launch
+desktop-file-validate -> /usr/bin/desktop-file-validate
+xwininfo -> /usr/bin/xwininfo
+update-desktop-database -> /usr/bin/update-desktop-database
+/usr/bin/desktop-file-validate
+/usr/bin/gtk-launch
+
+============================================================
+== A1. HEAD 实测 deb 直链：http://archive.ubuntu.com/ubuntu/pool/universe/g/galculator/galculator_2.1.4-1.2_amd64.deb
+============================================================
+final_code=200  Content-Length=164668
+
+============================================================
+== A2. 真实下载 .deb 到 ~/Downloads
+============================================================
+$ curl -fL -m 120 -A PandaDesk/1.0 -o /home/user/Downloads/galculator_2.1.4-1.2_amd64.deb http://archive.ubuntu.com/ubuntu/pool/universe/g/galculator/galculator_2.1.4-1.2_amd64.deb
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  3  160k    3  5500    0     0   6650      0  0:00:24 --:--:--  0:00:24  6650100  160k  100  160k    0     0  95197      0  0:00:01  0:00:01 --:--:-- 95238
+[exit=0]
+-rw-r--r-- 1 user user 164668 Dec  4 22:28 /home/user/Downloads/galculator_2.1.4-1.2_amd64.deb
+$ dpkg-deb -I /home/user/Downloads/galculator_2.1.4-1.2_amd64.deb
+ new Debian package, version 2.0.
+ size 164668 bytes: control archive=2264 bytes.
+     813 bytes,    17 lines      control              
+    4442 bytes,    57 lines      md5sums              
+ Package: galculator
+ Version: 2.1.4-1.2
+ Architecture: amd64
+ Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+ Original-Maintainer: Dmitry Smirnov <onlyjob@debian.org>
+ Installed-Size: 1478
+ Depends: libc6 (>= 2.34), libglib2.0-0 (>= 2.16.0), libgtk-3-0 (>= 3.3.16), libpango-1.0-0 (>= 1.14.0), libquadmath0 (>= 4.6)
+ Section: math
+ Priority: optional
+ Homepage: http://galculator.mnim.org/
+ Description: scientific calculator
+  galculator is a scientific calculator. It supports different number
+  bases (DEC/HEX/OCT/BIN) and angles bases (DEG/RAD/GRAD) and features a
+  wide range of mathematical (basic arithmetic operations, trigonometric
+  functions, etc) and other useful functions (memory, etc) at the moment.
+  galculator can be used in algebraic mode as well as in Reverse Polish
+  Notation (RPN).
+[exit=0]
+
+============================================================
+== A3. apt 安装（sudo -n, 非交互, 不装 Recommends）
+============================================================
+$ env DEBIAN_FRONTEND=noninteractive sudo -n apt-get install -y --no-install-recommends /home/user/Downloads/galculator_2.1.4-1.2_amd64.deb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+galculator is already the newest version (2.1.4-1.2).
+0 upgraded, 0 newly installed, 0 to remove and 86 not upgraded.
+[exit=0]
+
+============================================================
+== A4. 抽取包内 .desktop / 图标信息
+============================================================
+packaged desktop: /usr/share/applications/galculator.desktop
+--- /usr/share/applications/galculator.desktop
+[Desktop Entry]
+Version=1.0
+Name=Galculator
+Comment=Perform simple and scientific calculations
+Comment[ar]=قم بحسابات بسيطة و علمية 
+Comment[be]=Выконвае простыя і навуковыя разлікі
+Comment[bg]=Извършване на прости и научни изчисления
+Comment[cs]=Provádí jednoduché a vědecké výpočty
+Comment[da]=Udfør simple og videnskabelige beregninger
+Comment[de]=Taschenrechner zum Durchführen von einfachen und wissenschaftlichen Berechnungen
+Comment[el]=Εκτελέστε απλούς και επιστημονικούς υπολογισμούς
+Comment[en_AU]=Perform simple and scientific calculations
+Comment[en_GB]=Perform simple and scientific calculations
+Comment[es]=Realizar cálculos sencillos y científicos
+Comment[et]=Lihtsate või teaduslike arvutuste tegemine
+Comment[fr]=Effectuer des calculs simples et scientifiques
+Comment[gl]=Realizar cálculos sinxelos e científicos
+Comment[hu]=Egyszerű és tudományos számítások
+Comment[id]=Melakukan kalkulasi sederhana dan ilmiah
+Comment[it]=Esegue calcoli semplici e scientifici
+Comment[ja]=単純な科学計算を実行します
+Comment[kk]=Қарапайым және инженерлік санауларға арналған
+Comment[ko]=일반 계산, 과학 용도 계산을 수행 합니다
+Comment[lt]=Atlikite paprastus ir mokslinius skaičiavimus
+Comment[mr]=शास्त्रीय किंवा साधी गणना चालवून पहा
+Comment[ms]=Buat pengiraan mudah dan saintifik
+Comment[nl]=Voer eenvoudige en wetenschappelijke berekeningen uit
+Comment[pl]=Wykonaj proste lub naukowe obliczenia
+Comment[pt]=Execute cálculos simples e científicos
+Comment[pt_BR]=Executa cálculos simples e científicos
+Comment[ro]=Realizează calcule simple și științifice
+Comment[ru]=Вычисления: простые и инженерные
+Comment[sk]=Kalkulačka na jednoduché i vedecké výpočty
+Comment[sl]=Izvajanje preprostih in znanstvenih izračunov
+Comment[sr]=Обављајте једноставне и научне прорачуне
+Comment[sv]=Genomför enkla och vetenskapliga beräkningar
+Comment[tr]=Basit ve bilimsel hesaplamalar gerçekleştir
+Comment[uk]=Виконання простих і наукових розрахунків
+Comment[zh_CN]=执行简单和科学级别的计算
+Comment[zh_TW]=進行簡單和科學的計算
+Exec=galculator
+Icon=galculator
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true
+resolved icon: /usr/share/icons/hicolor/48x48/apps/galculator.png
+
+============================================================
+== A5. 生成 .desktop（本地 applications + 桌面快捷方式, chmod 755）
+============================================================
+--- /home/user/.local/share/applications/galculator.desktop
+[Desktop Entry]
+Type=Application
+Name=Galculator
+Name[zh_CN]=计算器
+Comment=Perform simple and scientific calculations
+Exec=galculator
+Terminal=false
+Categories=Utility;
+MimeType=
+StartupWMClass=galculator
+Icon=/usr/share/icons/hicolor/48x48/apps/galculator.png
+--- /home/user/Desktop/计算器.desktop
+-rwxr-xr-x 1 user user 265 Dec  4 22:28 /home/user/Desktop/计算器.desktop
+
+============================================================
+== A6. desktop-file-validate（完整输出）
+============================================================
+$ desktop-file-validate /home/user/.local/share/applications/galculator.desktop
+[exit=0]
+
+============================================================
+== A7. gio 设置 metadata::trusted 并回读
+============================================================
+$ gio set /home/user/Desktop/计算器.desktop metadata::trusted true
+gio: Setting attribute metadata::trusted not supported
+[exit=1]
+（未读到 trusted 属性）
+
+============================================================
+== A8. update-desktop-database
+============================================================
+$ update-desktop-database /home/user/.local/share/applications
+[exit=0]
+
+============================================================
+== A9. gtk-launch 启动验证（DISPLAY=:102）
+============================================================
+$ gtk-launch galculator
+
+(gtk-launch:16004): dbind-WARNING **: 22:28:02.215: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+[exit=0]
+gtk-launch exit=0
+
+(galculator:16010): dbind-WARNING **: 22:28:02.289: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+[galculator] configuration file: couldn't open configuration file /home/user/.config/galculator/galculator.conf for reading. Nothing to worry about if you are starting galculator for the first time. Using defaults.
+
+============================================================
+== A10. xwininfo 确认窗口真实出现
+============================================================
+     0x2000003 "galculator": ("galculator" "Galculator")  326x355+40+48  +40+48
+     0x2000001 "galculator": ("galculator" "Galculator")  10x10+10+10  +10+10
+     0x1a00003 "galculator": ("galculator" "Galculator")  326x355+40+48  +40+48
+     0x1a00001 "galculator": ("galculator" "Galculator")  10x10+10+10  +10+10
+
+============================================================
+== B1. HEAD 实测 tarball 直链：https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz
+============================================================
+final_code=200  Content-Length=2566310
+
+============================================================
+== B2. 真实下载 tarball 到 ~/Downloads
+============================================================
+$ curl -fL -m 300 -A PandaDesk/1.0 -o /home/user/Downloads/rg.tar.gz https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 2506k  100 2506k    0     0  2775k      0 --:--:-- --:--:-- --:--:-- 4992k
+[exit=0]
+-rw-r--r-- 1 user user 2566310 Dec  4 22:28 /home/user/Downloads/rg.tar.gz
+
+============================================================
+== B3. 完整性校验（tar 列表头部）
+============================================================
+$ tar -tzf /home/user/Downloads/rg.tar.gz
+ripgrep-14.1.1-x86_64-unknown-linux-musl/
+ripgrep-14.1.1-x86_64-unknown-linux-musl/COPYING
+ripgrep-14.1.1-x86_64-unknown-linux-musl/UNLICENSE
+ripgrep-14.1.1-x86_64-unknown-linux-musl/doc/
+ripgrep-14.1.1-x86_64-unknown-linux-musl/doc/CHANGELOG.md
+ripgrep-14.1.1-x86_64-unknown-linux-musl/doc/FAQ.md
+ripgrep-14.1.1-x86_64-unknown-linux-musl/doc/rg.1
+ripgrep-14.1.1-x86_64-unknown-linux-musl/doc/GUIDE.md
+ripgrep-14.1.1-x86_64-unknown-linux-musl/LICENSE-MIT
+ripgrep-14.1.1-x86_64-unknown-linux-musl/rg
+ripgrep-14.1.1-x86_64-unknown-linux-musl/complete/
+ripgrep-14.1.1-x86_64-unknown-linux-musl/complete/_rg
+ripgrep-14.1.1-x86_64-unknown-linux-musl/complete/rg.fish
+ripgrep-14.1.1-x86_64-unknown-linux-musl/complete/_rg.ps1
+ripgrep-14.1.1-x86_64-unknown-linux-musl/complete/rg.bash
+ripgrep-14.1.1-x86_64-unknown-linux-musl/README.md
+[exit=0]
+
+============================================================
+== B4. 解到 /opt/rg 并软链 /usr/local/bin/rg
+============================================================
+$ sudo -n mkdir -p /opt/rg
+[exit=0]
+$ sudo -n tar -xzf /home/user/Downloads/rg.tar.gz -C /opt/rg
+[exit=0]
+main executable: /opt/rg/ripgrep-14.1.1-x86_64-unknown-linux-musl/rg
+$ sudo -n ln -sf /opt/rg/ripgrep-14.1.1-x86_64-unknown-linux-musl/rg /usr/local/bin/rg
+[exit=0]
+lrwxrwxrwx 1 root root 51 Dec  4 22:28 /usr/local/bin/rg -> /opt/rg/ripgrep-14.1.1-x86_64-unknown-linux-musl/rg
+$ /usr/local/bin/rg --version
+ripgrep 14.1.1 (rev 4649aa9700)
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.43 is available (JIT is available)
+[exit=0]
+
+============================================================
+== B5. 生成 .desktop
+============================================================
+tarball icon: （回退图标名）
+--- /home/user/.local/share/applications/rg.desktop
+[Desktop Entry]
+Type=Application
+Name=rg
+Name[zh_CN]=ripgrep
+Comment=ripgrep
+Exec=/usr/local/bin/rg
+Terminal=false
+Categories=Utility;
+MimeType=
+StartupWMClass=rg
+Icon=rg
+
+============================================================
+== B6. desktop-file-validate（完整输出）
+============================================================
+$ desktop-file-validate /home/user/.local/share/applications/rg.desktop
+[exit=0]
+
+============================================================
+== B7. gio trusted
+============================================================
+$ gio set /home/user/Desktop/ripgrep.desktop metadata::trusted true
+gio: Setting attribute metadata::trusted not supported
+[exit=1]
+（未读到 trusted 属性）
+
+============================================================
+== B8. gtk-launch 启动验证（DISPLAY=:102）
+============================================================
+注：rg 为命令行工具，无 GUI 窗口；此处仅记录 gtk-launch 退出码作为链路校验。
+$ gtk-launch rg
+
+(gtk-launch:16078): dbind-WARNING **: 22:28:07.042: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+rg: ripgrep requires at least one pattern to execute a search
+[exit=0]
+gtk-launch exit=0
+
+============================================================
+== B9. xwininfo 确认窗口
+============================================================
+（CLI 工具，未在窗口树中匹配到 rg，符合预期）
+
+============================================================
+== 汇总
+============================================================
+DEB  id=galculator  local=/home/user/.local/share/applications/galculator.desktop  shortcut=/home/user/Desktop/计算器.desktop  gtk_launch=0
+TARBALL id=rg  opt=/opt/rg  bin=/usr/local/bin/rg  local=/home/user/.local/share/applications/rg.desktop  shortcut=/home/user/Desktop/ripgrep.desktop  gtk_launch=0
+输出已保存: /home/user/Doubao/chats/38457830788066818/PandaDesk/docs/shots/v13-downloads-verify.txt

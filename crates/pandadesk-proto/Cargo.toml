@@ -1,0 +1,12 @@
+[package]
+name = "pandadesk-proto"
+description = "PandaDesk 串流协议：控制消息与瓦片帧格式"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+homepage.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true

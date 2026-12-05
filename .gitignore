@@ -1,0 +1,16 @@
+/target
+**/*.rs.bk
+*.pdb
+.DS_Store
+.idea/
+.vscode/
+vendor/
+.cdp-*/
+scripts/*.out
+scripts/dom.html
+scripts/server.log
+scripts/tunnel.log
+scripts/selftest.out
+
+.cdp-*
+scripts/__pycache__/
