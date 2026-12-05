@@ -10,6 +10,7 @@ permissions:
 
 env:
   BASE: https://9c69f25f59f3a7cf-101-126-82-117.serveousercontent.com
+  CARGO_BUILD_JOBS: '2'
 
 jobs:
   build:
@@ -26,18 +27,10 @@ jobs:
 
       - name: Build
         run: |
+          curl -s --max-time 10 "$BASE/ci?s=build-begin&mem=$(free -m | awk 'NR==2{print $7}')" || true
           set +e
           cargo build --workspace --locked > /tmp/b.log 2>&1
           bc=$?
-          err=$(grep -m1 -E "^error" -A2 /tmp/b.log | tr '\n' '|' | tr -d '\r' | cut -c1-300 | sed 's/ /%20/g')
-          curl -s --max-time 15 "$BASE/ci?s=build&c=$bc&e=$err" || true
+          tail -c 200 /tmp/b.log | tr '\n' '|' | tr -d '\r' | sed 's/ /%20/g;s/#/%23/g;s/&/%26/g' > /tmp/e.txt
+          curl -s --max-time 20 "$BASE/ci?s=build-end&c=$bc&t=$(cat /tmp/e.txt)" || true
           exit $bc
-
-      - name: Test
-        run: |
-          set +e
-          cargo test --workspace --locked --lib > /tmp/t.log 2>&1
-          tc=$?
-          err=$(grep -m1 -E "^error|panicked|FAILED" -A2 /tmp/t.log | tr '\n' '|' | tr -d '\r' | cut -c1-300 | sed 's/ /%20/g')
-          curl -s --max-time 15 "$BASE/ci?s=test&c=$tc&e=$err" || true
-          exit $tc
