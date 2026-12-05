@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PandaDesk · 首次安装</title>
+  <link rel="stylesheet" href="/setup.css">
+</head>
+<body data-theme="light">
+  <!-- 壁纸铺底：模糊 + 暗化 -->
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main class="setup-wrap">
+    <section class="setup-card" aria-labelledby="setup-title">
+
+      <!-- 顶部：标志 + 标题 + 步骤指示 -->
+      <header class="setup-head">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <!-- 内联 SVG：圆角方块 + 熊猫剪影占位 -->
+            <svg viewBox="0 0 48 48" width="34" height="34" role="img">
+              <rect x="3" y="3" width="42" height="42" rx="11" fill="#3a3a3e"/>
+              <circle cx="17" cy="18" r="4.6" fill="#1d1d1f"/>
+              <circle cx="31" cy="18" r="4.6" fill="#1d1d1f"/>
+              <ellipse cx="24" cy="29" rx="10.5" ry="9" fill="#f5f5f7"/>
+              <circle cx="19.5" cy="27.5" r="2.1" fill="#1d1d1f"/>
+              <circle cx="28.5" cy="27.5" r="2.1" fill="#1d1d1f"/>
+              <ellipse cx="24" cy="32" rx="2.4" ry="1.8" fill="#1d1d1f"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1 id="setup-title">PandaDesk</h1>
+            <p class="subtitle">首次安装</p>
+          </div>
+        </div>
+
+        <div class="head-actions">
+          <!-- 卡片内明暗切换按钮 -->
+          <button id="theme-toggle" type="button" class="icon-btn" aria-label="切换外观模式">
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+              <circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1"
+                    stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- 步骤指示：1·2·3，当前高亮，已完成打勾 -->
+          <ol class="steps" aria-label="安装步骤">
+            <li class="step is-current" data-step="1">
+              <span class="step-dot">1</span>
+              <svg class="step-check" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M3 8.4 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </li>
+            <li class="step" data-step="2"><span class="step-dot">2</span></li>
+            <li class="step" data-step="3"><span class="step-dot">3</span></li>
+          </ol>
+        </div>
+      </header>
+
+      <!-- 全局错误条：后端 400/403 与本地校验信息都渲染在这里 -->
+      <div class="error-bar" id="error-bar" role="alert" aria-live="polite" hidden></div>
+
+      <!-- 第 1 步：管理员账号 -->
+      <form class="panel" id="panel-1" data-panel="1" novalidate>
+        <h2>管理员账号</h2>
+
+        <div class="field">
+          <label for="f-username">用户名</label>
+          <input id="f-username" name="username" type="text" maxlength="64"
+                 autocomplete="username" spellcheck="false">
+        </div>
+
+        <div class="field">
+          <label for="f-password">密码</label>
+          <input id="f-password" name="password" type="password" autocomplete="new-password">
+          <p class="hint" id="hint-password" aria-live="polite">密码至少 8 位</p>
+        </div>
+
+        <div class="field">
+          <label for="f-confirm">确认密码</label>
+          <input id="f-confirm" name="confirm" type="password" autocomplete="new-password">
+          <p class="hint hint-error" id="hint-confirm" aria-live="polite" hidden>两次输入不一致</p>
+        </div>
+      </form>
+
+      <!-- 第 2 步：网络 -->
+      <form class="panel" id="panel-2" data-panel="2" hidden novalidate>
+        <h2>网络</h2>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-host">监听地址</label>
+            <input id="f-host" type="text" readonly>
+          </div>
+          <div class="field">
+            <label for="f-port">端口</label>
+            <input id="f-port" type="text" readonly>
+          </div>
+        </div>
+        <p class="note">默认只允许本机访问，公网访问请使用反向代理</p>
+
+        <div class="field">
+          <label for="f-domain">公网域名（可空）</label>
+          <input id="f-domain" type="text" placeholder="pandadesk.example.com"
+                 spellcheck="false" autocomplete="off">
+          <p class="hint" id="hint-domain" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="tls-group">
+          <legend>TLS</legend>
+
+          <label class="tls-card">
+            <input type="radio" name="tls" value="existing">
+            <span class="tls-body">
+              <span class="tls-title">已有证书</span>
+              <span class="tls-desc">填写本机上的证书与私钥路径</span>
+            </span>
+          </label>
+
+          <label class="tls-card">
+            <input type="radio" name="tls" value="selfsigned">
+            <span class="tls-body">
+              <span class="tls-title">生成自签名证书</span>
+              <span class="tls-desc">由服务端在本机生成证书与私钥</span>
+            </span>
+          </label>
+
+          <label class="tls-card">
+            <input type="radio" name="tls" value="none" checked>
+            <span class="tls-body">
+              <span class="tls-title">不启用 TLS</span>
+              <span class="tls-desc">加密由反向代理统一处理</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <!-- 已有证书：手动填写路径 -->
+        <div class="tls-pane" id="pane-existing" hidden>
+          <div class="field">
+            <label for="f-cert">证书路径</label>
+            <input id="f-cert" type="text" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-key">私钥路径</label>
+            <input id="f-key" type="text" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- 自签名：调用接口生成，路径回填只读框 -->
+        <div class="tls-pane" id="pane-selfsigned" hidden>
+          <button id="btn-gen" type="button" class="btn ghost">立即生成</button>
+          <div class="field">
+            <label for="f-cert-auto">证书路径</label>
+            <input id="f-cert-auto" type="text" readonly>
+          </div>
+          <div class="field">
+            <label for="f-key-auto">私钥路径</label>
+            <input id="f-key-auto" type="text" readonly>
+          </div>
+          <p class="note" id="selfsigned-note" hidden>浏览器需手动信任该证书</p>
+        </div>
+      </form>
+
+      <!-- 第 3 步：外观 -->
+      <form class="panel" id="panel-3" data-panel="3" hidden novalidate>
+        <h2>外观</h2>
+
+        <fieldset class="wp-group">
+          <legend>壁纸</legend>
+
+          <label class="wp-thumb">
+            <input type="radio" name="wallpaper" value="assets/wallpaper.jpg" checked>
+            <span class="wp-img" style="background-image:url('/wallpaper.jpg')"></span>
+            <span class="wp-name">默认</span>
+            <span class="wp-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <path d="M3 8.4 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </label>
+
+          <label class="wp-thumb">
+            <input type="radio" name="wallpaper" value="assets/wallpaper.webp">
+            <span class="wp-img wp-dark" style="background-image:url('/wallpaper.jpg')"></span>
+            <span class="wp-name">深色</span>
+            <span class="wp-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <path d="M3 8.4 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </label>
+
+          <label class="wp-thumb">
+            <input type="radio" name="wallpaper" value="assets/wallpaper.jpg" data-force-theme="dark">
+            <span class="wp-img wp-cool" style="background-image:url('/wallpaper.jpg')"></span>
+            <span class="wp-name">冷调</span>
+            <span class="wp-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <path d="M3 8.4 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset class="theme-group">
+          <legend>外观模式</legend>
+          <label class="seg">
+            <input type="radio" name="theme" value="auto" checked>
+            <span>跟随系统</span>
+          </label>
+          <label class="seg">
+            <input type="radio" name="theme" value="light">
+            <span>浅色</span>
+          </label>
+          <label class="seg">
+            <input type="radio" name="theme" value="dark">
+            <span>深色</span>
+          </label>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-resolution">分辨率</label>
+          <select id="f-resolution">
+            <option value="1920x1080" selected>1920 × 1080</option>
+            <option value="1600x900">1600 × 900</option>
+            <option value="2560x1440">2560 × 1440</option>
+            <option value="1280x720">1280 × 720</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- 完成态：提交成功后展示，轮询 /health 等待会话就绪 -->
+      <section class="done" id="done-panel" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="done-title">配置已写入，正在启动桌面会话…</p>
+        <p class="done-path" id="done-path"></p>
+        <button id="btn-retry" type="button" class="btn ghost" hidden>重试</button>
+      </section>
+
+      <!-- 底部按钮：上一步 / 下一步 / 完成安装 -->
+      <footer class="setup-foot">
+        <button id="btn-back" type="button" class="btn ghost" hidden>上一步</button>
+        <span class="foot-spacer"></span>
+        <button id="btn-next" type="button" class="btn primary" disabled aria-disabled="true">下一步</button>
+        <button id="btn-submit" type="button" class="btn primary" hidden>完成安装</button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="/setup.js"></script>
+</body>
+</html>

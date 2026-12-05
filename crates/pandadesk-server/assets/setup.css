@@ -1,0 +1,593 @@
+/* ==========================================================================
+   PandaDesk · 首次安装向导样式
+   配色 token 沿用 style.css / ui-shell.css：克制的 macOS 风格，无科技蓝紫渐变
+   ========================================================================== */
+
+:root {
+  /* ---- 字体与文本 ---- */
+  --setup-font: -apple-system, "SF Pro Text", "Inter", "Helvetica Neue",
+                "PingFang SC", "Noto Sans SC", sans-serif;
+  --setup-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---- 浅色 token ---- */
+  --setup-ink: #1d1d1f;
+  --setup-muted: #6e6e73;
+  --setup-line: rgba(0, 0, 0, 0.10);
+  --setup-panel: rgba(249, 249, 251, 0.9);
+  --setup-field: rgba(255, 255, 255, 0.92);
+  --setup-accent: #0a84ff;
+  --setup-accent-soft: rgba(10, 132, 255, 0.14);
+  --setup-danger: #ff3b30;
+  --setup-danger-soft: rgba(255, 59, 48, 0.12);
+  --setup-shadow: 0 26px 64px rgba(0, 0, 0, 0.26);
+  --setup-blur: blur(30px) saturate(135%);
+
+  color-scheme: light;
+}
+
+/* ---- 深色 token：跟随 data-theme，由 JS 在加载时解析系统偏好 ---- */
+body[data-theme="dark"] {
+  --setup-ink: #f5f5f7;
+  --setup-muted: #a1a1a6;
+  --setup-line: rgba(255, 255, 255, 0.12);
+  --setup-panel: rgba(34, 34, 38, 0.82);
+  --setup-field: rgba(20, 20, 22, 0.62);
+  --setup-accent: #0a84ff;
+  --setup-accent-soft: rgba(10, 132, 255, 0.22);
+  --setup-danger: #ff453a;
+  --setup-danger-soft: rgba(255, 69, 58, 0.18);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--setup-font);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--setup-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   背景：壁纸模糊 + 暗化铺底
+   -------------------------------------------------------------------------- */
+.backdrop {
+  position: fixed;
+  inset: -6%;
+  z-index: 0;
+  background: url("/wallpaper.jpg") center / cover no-repeat, #2b2c2e;
+  filter: blur(26px) saturate(112%) brightness(0.72);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   主卡片：720px 上限，毛玻璃
+   -------------------------------------------------------------------------- */
+.setup-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 720px;
+}
+
+.setup-card {
+  width: 100%;
+  padding: 30px 34px 26px;
+  border-radius: 20px;
+  background: var(--setup-panel);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: var(--setup-blur);
+  -webkit-backdrop-filter: var(--setup-blur);
+  box-shadow: var(--setup-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   顶部：品牌 + 操作区
+   -------------------------------------------------------------------------- */
+.setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+body[data-theme="dark"] .brand-logo {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--setup-muted);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--setup-line);
+  border-radius: 8px;
+  background: var(--setup-field);
+  color: var(--setup-ink);
+  cursor: pointer;
+}
+
+.icon-btn:hover { background: var(--setup-panel); }
+
+/* ---- 步骤指示 ---- */
+.steps {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--setup-muted);
+}
+
+.step + .step::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--setup-muted);
+}
+
+.step-dot {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--setup-line);
+  background: var(--setup-field);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.step.is-current .step-dot {
+  background: var(--setup-accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.step.is-done { color: var(--setup-accent); }
+
+.step.is-done .step-dot { display: none; }
+
+.step-check { display: none; }
+
+.step.is-done .step-check { display: inline-block; }
+
+/* --------------------------------------------------------------------------
+   错误条
+   -------------------------------------------------------------------------- */
+.error-bar {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--setup-danger-soft);
+  border: 1px solid rgba(255, 59, 48, 0.28);
+  color: var(--setup-danger);
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------------
+   面板与表单控件
+   -------------------------------------------------------------------------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-row {
+  display: flex;
+  gap: 14px;
+}
+
+.field-row .field { flex: 1; }
+
+.field label {
+  font-size: 12.5px;
+  color: var(--setup-muted);
+}
+
+.field input,
+.field select {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--setup-line);
+  background: var(--setup-field);
+  color: var(--setup-ink);
+  font-size: 13.5px;
+  font-family: var(--setup-font);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input[readonly] {
+  color: var(--setup-muted);
+  background: rgba(127, 127, 132, 0.10);
+  cursor: default;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--setup-accent);
+  box-shadow: 0 0 0 3px var(--setup-accent-soft);
+}
+
+.field input.field-error {
+  border-color: var(--setup-danger);
+  box-shadow: 0 0 0 3px var(--setup-danger-soft);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--setup-muted);
+}
+
+.hint-error { color: var(--setup-danger); }
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--setup-muted);
+}
+
+/* 焦点环：键盘可达性 */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.tls-card:focus-within,
+.wp-thumb:focus-within,
+.seg:focus-within {
+  outline: 2px solid var(--setup-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   TLS 单选卡片
+   -------------------------------------------------------------------------- */
+.tls-group,
+.wp-group,
+.theme-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tls-group legend,
+.wp-group legend,
+.theme-group legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+  color: var(--setup-muted);
+}
+
+.tls-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.tls-card {
+  position: relative;
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--setup-line);
+  background: var(--setup-field);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tls-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tls-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tls-title { font-size: 13px; font-weight: 500; }
+
+.tls-desc { font-size: 11.5px; color: var(--setup-muted); }
+
+.tls-card.is-checked {
+  border-color: var(--setup-accent);
+  background: var(--setup-accent-soft);
+}
+
+.tls-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--setup-line);
+}
+
+/* --------------------------------------------------------------------------
+   壁纸缩略图
+   -------------------------------------------------------------------------- */
+.wp-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.wp-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.wp-thumb input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wp-img {
+  height: 84px;
+  border-radius: 12px;
+  border: 1px solid var(--setup-line);
+  background-position: center;
+  background-size: cover;
+}
+
+.wp-img.wp-dark { filter: brightness(0.62) saturate(0.85); }
+
+.wp-img.wp-cool { filter: brightness(0.9) hue-rotate(165deg) saturate(1.05); }
+
+.wp-name {
+  font-size: 12px;
+  color: var(--setup-muted);
+  text-align: center;
+}
+
+.wp-thumb.is-checked .wp-img {
+  border-color: var(--setup-accent);
+  box-shadow: 0 0 0 3px var(--setup-accent-soft);
+}
+
+.wp-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--setup-accent);
+  color: #fff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.wp-thumb.is-checked .wp-check { display: inline-flex; }
+
+/* --------------------------------------------------------------------------
+   外观模式分段选择
+   -------------------------------------------------------------------------- */
+.theme-group {
+  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(127, 127, 132, 0.12);
+}
+
+.seg {
+  position: relative;
+  text-align: center;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg span {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--setup-ink);
+  cursor: pointer;
+}
+
+.seg.is-checked span {
+  background: var(--setup-field);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   按钮
+   -------------------------------------------------------------------------- */
+.setup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 0.5px solid var(--setup-line);
+}
+
+.foot-spacer { flex: 1; }
+
+.btn {
+  height: 32px;
+  padding: 0 18px;
+  border: 1px solid var(--setup-line);
+  border-radius: 9px;
+  background: var(--setup-field);
+  color: var(--setup-ink);
+  font-size: 13px;
+  font-family: var(--setup-font);
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn.primary {
+  background: var(--setup-accent);
+  border-color: transparent;
+  color: #fff;
+  min-width: 96px;
+}
+
+.btn.primary:hover { background: #0a74e0; }
+
+.btn.ghost:hover { background: var(--setup-panel); }
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   完成态：加载环 + 路径 + 重试
+   -------------------------------------------------------------------------- */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 0 10px;
+  text-align: center;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--setup-line);
+  border-top-color: var(--setup-accent);
+  animation: setup-spin 0.9s linear infinite;
+}
+
+@keyframes setup-spin {
+  to { transform: rotate(360deg); }
+}
+
+.done-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.done-path {
+  margin: 0;
+  font-size: 12px;
+  color: var(--setup-muted);
+  font-family: var(--setup-mono);
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   响应式：窄屏单列
+   -------------------------------------------------------------------------- */
+@media (max-width: 620px) {
+  body { padding: 16px 12px; }
+
+  .setup-card { padding: 22px 18px 20px; border-radius: 16px; }
+
+  .setup-head { flex-direction: column; align-items: flex-start; }
+
+  .tls-group,
+  .wp-group,
+  .theme-group { grid-template-columns: 1fr; }
+
+  .field-row { flex-direction: column; gap: 14px; }
+}
+
+/* ---- 减少动态效果 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  * { transition: none !important; }
+}
